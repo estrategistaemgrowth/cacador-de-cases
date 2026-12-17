@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — byd-deveria-mandar-flores-pra-ford</title>
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#ffffff; --border:#e2e6ec; --text:#0f1720; --text-dim:#5b6472;
+    --accent:#0a66c2; --accent-ig:#d62976; --pass:#1a7f37; --fail:#b42318; --chip:#eef2f7;
+    /* escala tipográfica (razão ~1.25) */
+    --fs-micro:0.72rem; --fs-body:0.9rem; --fs-sub:1.125rem; --fs-h1:1.4rem; --fs-display:1.75rem;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171c; --card:#1c2027; --border:#2b303a; --text:#e7eaef; --text-dim:#9aa4b2;
+      --chip:#262b34;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171c; --card:#1c2027; --border:#2b303a; --text:#e7eaef; --text-dim:#9aa4b2;
+    --chip:#262b34;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       padding:32px 16px 80px;}
+  .wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px;}
+  header.page-head{display:flex;flex-direction:column;gap:4px;}
+  header.page-head h1{font-size:var(--fs-h1);margin:0;}
+  header.page-head .meta{color:var(--text-dim);font-size:var(--fs-micro);}
+  .achado-box{background:var(--chip);border:1px solid var(--border);border-radius:12px;
+              padding:14px 16px;font-size:var(--fs-body);color:var(--text-dim);}
+  .achado-box b{color:var(--text);}
+  .grid{display:grid;grid-template-columns:1fr;gap:24px;}
+  @media(min-width:800px){ .grid{grid-template-columns:1fr 1fr;} }
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+        overflow:hidden;display:flex;flex-direction:column;}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;
+          display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;}
+  .avatar.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);}
+  .who b{display:block;font-size:var(--fs-sub);}
+  .who span{display:block;font-size:var(--fs-micro);color:var(--text-dim);}
+  .platform-tag{margin-left:auto;font-size:var(--fs-micro);font-weight:600;padding:4px 10px;
+                border-radius:20px;background:var(--chip);color:var(--text-dim);}
+  .post-body{padding:16px;font-size:var(--fs-body);line-height:1.55;white-space:pre-line;flex:1;}
+  .post-body blockquote.pullquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid var(--accent);
+        font-weight:600;font-size:var(--fs-sub);}
+  .card.ig .post-body blockquote.pullquote{border-left-color:var(--accent-ig);}
+  .hashtags{padding:0 16px 16px;color:var(--accent);font-size:var(--fs-micro);}
+  .card.ig .hashtags{color:var(--accent-ig);}
+
+  .carousel{position:relative;aspect-ratio:4/5;background:#111;display:flex;align-items:center;justify-content:center;}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         align-items:flex-start;gap:10px;padding:28px;color:#fff;
+         background:linear-gradient(135deg,#1c2027,#3a3f4b);}
+  .slide.active{display:flex;}
+  .slide .n{font-size:var(--fs-micro);letter-spacing:.08em;opacity:.7;text-transform:uppercase;}
+  .slide h3{margin:0;font-size:var(--fs-display);font-weight:700;line-height:1.2;}
+  .slide p{margin:0;font-size:var(--fs-body);opacity:.9;line-height:1.45;}
+  .carousel-nav{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;}
+  .dot.active{background:#fff;}
+  .arrow{position:absolute;top:0;bottom:0;width:44px;background:transparent;border:none;color:#fff;
+         font-size:1.4rem;cursor:pointer;opacity:.55;}
+  .arrow:hover{opacity:1;}
+  .arrow.prev{left:0;} .arrow.next{right:0;}
+
+  .checklist{padding:14px 16px;border-top:1px solid var(--border);}
+  .checklist summary{cursor:pointer;font-weight:600;color:var(--text-dim);font-size:var(--fs-micro);
+                      letter-spacing:.03em;text-transform:uppercase;}
+  .checklist ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;
+                font-size:var(--fs-body);}
+  .checklist li{display:flex;gap:8px;align-items:flex-start;}
+  .checklist li.pass::before{content:"✅";}
+  .checklist li.fail::before{content:"⚠️";}
+
+  .review{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;}
+  .review h2{margin:0 0 12px;font-size:var(--fs-sub);}
+  .review-row{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--border);}
+  .review-row:first-of-type{border-top:none;}
+  .review-row label{display:flex;align-items:center;gap:8px;font-size:var(--fs-body);font-weight:600;}
+  .review-row textarea{width:100%;min-height:60px;resize:vertical;border-radius:10px;
+        border:1px solid var(--border);background:var(--bg);color:var(--text);padding:8px 10px;
+        font-family:inherit;font-size:var(--fs-body);}
+  .save-hint{font-size:var(--fs-micro);color:var(--text-dim);}
+
+  .copy-slides-row{display:flex;align-items:center;gap:10px;padding:12px 16px;
+        border-top:1px solid var(--border);flex-wrap:wrap;}
+  .copy-btn{border:1px solid var(--border);background:var(--chip);color:var(--text);
+        border-radius:8px;padding:7px 12px;font-size:var(--fs-body);font-weight:600;
+        cursor:pointer;font-family:inherit;}
+  .copy-btn:hover{border-color:var(--accent-ig);}
+  .copy-btn.copied{background:var(--pass);color:#fff;border-color:var(--pass);}
+  .copy-hint{font-size:var(--fs-micro);color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="wrap" data-file-id="byd-deveria-mandar-flores-pra-ford-2026-12-11">
+
+  <header class="page-head">
+    <h1>Preview de conteúdo — byd-deveria-mandar-flores-pra-ford</h1>
+    <div class="meta">Gerado em 11/12/2026 · cacador-de-cases (exemplo real)</div>
+  </header>
+
+  <div class="achado-box">
+    <b>Achado (score 21/22):</b> Comunicado da Ford (SEC 8-K, 01/12/2026): fim da produção de veículos em Colônia-Niehl em junho de 2028, cerca de 2.300 postos afetados; prejuízo de mais de uma década no negócio de carros de passeio na Europa; custo alto na Alemanha e concorrência chinesa 'que opera com custo significativamente menor e recebe apoio do governo'; parceria com Renault e Geely. AutoData (01/12/2026): investimento de US$ 2 bi três anos antes pra Centro de Veículos Elétricos, capacidade de 250 mil/ano, 22% de uso em 2026 (GlobalData), vendas abaixo das expectativas, Explorer e Capri na plataforma MEB da VW, sucessores com a Geely em Valência. Camaçari: Ford encerra fabricação no Brasil em 01/2021; BYD instala fábrica em parte da área, inaugurada em 10/2025. Vrum/Fenabrave (04/12/2026), novembro de 2026: BYD 4ª com 23.483; Ford 15ª com 3.777; 9 das 21 marcas mais vendidas são chinesas. Dolphin Mini mais vendido no varejo em novembro (6.238). Fiesta: produção encerrada em Colônia em 2023. Ka, Ka Sedan e EcoSport saíam de Camaçari até 01/2021 (Autopapo, O Povo). Dolphin Mini entre os modelos produzidos na BYD Camaçari.
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="avatar">RF</div>
+        <div class="who"><b>Robson Fernandes</b><span>Growth Marketing</span></div>
+        <div class="platform-tag">LinkedIn</div>
+      </div>
+      <div class="post-body">A BYD deveria mandar flores pra Ford.<br>Ninguém ajudou tanto a chinesa a crescer no Brasil.<br><br>Parece ironia, mas olha a sequência.<br><br>Em janeiro de 2021, a Ford parou de fabricar carro no Brasil e fechou a fábrica de Camaçari, na Bahia. De lá saía o Ka, um dos carros de entrada mais vendidos do país.<br><br>A BYD se instalou em Camaçari e inaugurou a fábrica dela em outubro de 2025. Um dos carros que sai de lá é o Dolphin Mini, elétrico e barato.<br><br>Agora olha o placar de novembro de 2026, segundo a Fenabrave:<br><br>• BYD: 4ª marca mais vendida do Brasil, com 23.483 carros<br>• Ford: 15ª, com 3.777<br>• Dolphin Mini: carro mais vendido do país no varejo<br>• 9 das 21 marcas mais vendidas já são chinesas<br><br>E a Ford repetiu o movimento na Europa. No dia 1º de dezembro, anunciou que vai parar de montar carros em Colônia, na Alemanha, em junho de 2028 (a fabricação de peças continua): 97 anos de história e cerca de 2.300 empregos. Ela tinha investido US$ 2 bilhões pra transformar a fábrica em centro de elétricos, mas em 2026 usa só 22% da capacidade (GlobalData). Lá ela também tinha tirado de linha o Fiesta, o carro barato, e colocado no lugar SUVs elétricos maiores e mais caros.<br><br>E os elétricos de entrada da Ford na Europa vão ser feitos pela Renault. Os sucessores do Explorer e do Capri devem sair de uma parceria com a Geely, que é chinesa.<br><br>Em growth, isso tem nome: produto de entrada. É o produto que traz o cliente novo pela primeira vez. Quando você abandona essa porta, alguém entra por ela, e esse alguém leva a próxima geração de clientes junto.<br><br>O que eu faria no lugar de qualquer empresa olhando isso:<br><br>• Descobrir qual produto traz o cliente novo e nunca tirar ele de linha sem ter outro no lugar<br>• Vigiar o concorrente pelo preço de entrada, não pelo tamanho dele hoje. Em 2021 a BYD nem fabricava carro aqui<br>• Testar antes de apostar alto: pré-venda, lote piloto, lista de espera<br>• Acompanhar quantos clientes novos chegam por mês, não só o faturamento<br><br>E aí, na sua opinião: a Ford perdeu pra China ou perdeu pra ela mesma?<br><br>Fontes: Fenabrave via Vrum (novembro de 2026), comunicado da Ford (01/12/2026) e AutoData com dados da GlobalData.</div>
+      <div class="hashtags">#GrowthMarketing #CarrosEletricos #BYD #Ford #Estrategia</div>
+      <div class="copy-slides-row">
+        <button class="copy-btn" onclick="copyLinkedInPost(this)">📋 Copiar post</button>
+        <span class="copy-hint">copia só o texto do post (sem checklist/UI) — cola direto no LinkedIn</span>
+      </div>
+      <details class="checklist">
+        <summary>Checklist algoritmo LinkedIn</summary>
+        <ul>
+          <li class="pass">Hook escolhido pelo usuário: "A BYD deveria mandar flores pra Ford" (ironia que obriga a ler)</li>
+<li class="pass">Ka (Camaçari, 2021) x Dolphin Mini (Camaçari, 2025): mesmo lugar, carro de entrada trocado de dono</li>
+<li class="pass">Notícia de 01/12/2026 + dados Fenabrave de novembro divulgados em 04/12</li>
+<li class="pass">Números exatos e com fonte (23.483, 3.777, 9 de 21, US$ 2 bi, 22%, 2.300)</li>
+<li class="pass">Conexão com growth: produto de entrada e aquisição de cliente novo</li>
+<li class="pass">Seção "O que eu faria" em 1ª pessoa, com ações práticas (autoridade)</li>
+<li class="pass">0 travessões</li>
+<li class="pass">Gancho de opinião fácil de responder (China ou ela mesma)</li>
+<li class="pass">Fontes no rodapé</li>
+<li class="pass">Tamanho: 2204 caracteres com hashtags (limite do squad 2.900)</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card ig">
+      <div class="card-head">
+        <div class="avatar ig">RF</div>
+        <div class="who"><b>estrategistaemgrowth</b><span>Carrossel</span></div>
+        <div class="platform-tag">Instagram</div>
+      </div>
+      <div class="carousel">
+        <div class="slide active"><span class="n">Slide 1/9</span><h3>A BYD deveria mandar flores pra Ford</h3><p>Ninguém ajudou tanto a chinesa a crescer no Brasil.</p></div>
+<div class="slide"><span class="n">Slide 2/9</span><h3>2021: a Ford sai de Camaçari</h3><p>Para de fabricar carro no Brasil. De lá saía o Ka, um dos carros de entrada mais vendidos do país.</p></div>
+<div class="slide"><span class="n">Slide 3/9</span><h3>2025: a BYD chega em Camaçari</h3><p>Inaugura a fábrica. Um dos carros que sai de lá é o Dolphin Mini, elétrico e barato.</p></div>
+<div class="slide"><span class="n">Slide 4/9</span><h3>O placar de novembro de 2026</h3><p>BYD: 4ª marca do Brasil, 23.483 carros · Ford: 15ª, 3.777 · Dolphin Mini: o mais vendido no varejo</p></div>
+<div class="slide"><span class="n">Slide 5/9</span><h3>E a Ford repetiu na Europa</h3><p>US$ 2 bilhões pra virar fábrica de elétrico em Colônia. Usa 22% da capacidade. Para de montar carros em 2028, com 2.300 empregos.</p></div>
+<div class="slide"><span class="n">Slide 6/9</span><h3>Tirou o carro barato de novo</h3><p>Saiu o Fiesta, entraram SUVs elétricos maiores e mais caros. Os elétricos de entrada vão ser feitos pela Renault, e os sucessores dos SUVs, com a chinesa Geely.</p></div>
+<div class="slide"><span class="n">Slide 7/9</span><h3>Em growth: produto de entrada</h3><p>É o que traz o cliente novo. Quando você abandona essa porta, alguém entra por ela.</p></div>
+<div class="slide"><span class="n">Slide 8/9</span><h3>O que eu faria</h3><p>Proteger o produto de entrada · Vigiar o concorrente pelo preço, não pelo tamanho · Testar antes de apostar alto · Medir cliente novo, não só faturamento</p></div>
+<div class="slide"><span class="n">Slide 9/9</span><h3>E aí?</h3><p>A Ford perdeu pra China ou perdeu pra ela mesma? Comenta.</p></div>
+        <button class="arrow prev" onclick="moveSlide(this,-1)">‹</button>
+        <button class="arrow next" onclick="moveSlide(this,1)">›</button>
+        <div class="carousel-nav"></div>
+      </div>
+      <div class="copy-slides-row">
+        <button class="copy-btn" onclick="copyAllSlides(this)">📋 Copiar todos os slides</button>
+        <span class="copy-hint">cola no ChatGPT/Ideogram pra gerar a imagem de cada slide</span>
+      </div>
+      <div class="post-body">A Ford saiu de Camaçari em 2021. A BYD chegou lá e, em novembro, vendeu 6 vezes mais que ela no Brasil. Perdeu pra China ou pra ela mesma?<br><br>Salva e manda pra quem decide o produto aí.</div>
+      <div class="hashtags">#GrowthMarketing #CarrosEletricos #BYD #Ford #Estrategia</div>
+      <details class="checklist">
+        <summary>Checklist algoritmo Instagram</summary>
+        <ul>
+          <li class="pass">9 slides, 1 ideia por slide</li>
+<li class="pass">Slide 1 com o hook</li>
+<li class="pass">Último slide com o gancho de opinião</li>
+<li class="pass">Legenda do post único com contexto completo, sem travessão, até 2.200 caracteres</li>
+<li class="pass">5 hashtags</li>
+        </ul>
+      </details>
+    </div>
+
+  </div>
+
+  <div class="card ig">
+    <div class="card-head">
+      <div class="avatar ig">RF</div>
+      <div class="who"><b>estrategistaemgrowth</b><span>Post único (imagem)</span></div>
+      <div class="platform-tag">Instagram</div>
+    </div>
+    <div class="post-body">A BYD deveria mandar flores pra Ford. Ninguém ajudou tanto a chinesa a crescer no Brasil.<br><br>Em 2021, a Ford parou de fabricar carro no Brasil e fechou Camaçari (BA), de onde saía o Ka, um dos carros de entrada mais vendidos do país. A BYD se instalou em Camaçari em 2025, e de lá sai o Dolphin Mini, elétrico e barato.<br><br>Novembro de 2026 (Fenabrave):<br>• BYD: 4ª marca do Brasil, 23.483 carros<br>• Ford: 15ª, 3.777<br>• Dolphin Mini: o mais vendido no varejo<br><br>E a Ford repetiu na Europa: gastou US$ 2 bilhões pra transformar a fábrica de Colônia em elétrica, tirou o Fiesta barato, pôs SUVs caros e agora vai parar de montar carros lá em 2028, usando só 22% da capacidade.<br><br>Em growth isso se chama produto de entrada: o que traz o cliente novo. Quando você abandona essa porta, alguém entra por ela.<br><br>O que eu faria:<br>• Nunca tirar o produto de entrada sem ter outro no lugar<br>• Vigiar o concorrente pelo preço de entrada, não pelo tamanho<br>• Testar antes de apostar alto: pré-venda, lote piloto<br>• Medir quantos clientes novos chegam, não só o faturamento<br><br>E aí: a Ford perdeu pra China ou perdeu pra ela mesma? Comenta e salva este post.</div>
+    <div class="hashtags">#GrowthMarketing #CarrosEletricos #BYD #Ford #Estrategia</div>
+    <div class="copy-slides-row">
+      <button class="copy-btn" onclick="copyLinkedInPost(this)">📋 Copiar legenda</button>
+      <span class="copy-hint">legenda completa pra publicar só a imagem do criativo, sem carrossel (limite do Instagram: 2.200 caracteres)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="avatar" style="background:linear-gradient(135deg,#0a66c2,#5b6472)">🎨</div>
+      <div class="who"><b>Criativo (imagem)</b><span>estilo tirinha de jornal — Robson + identidade fixa do squad</span></div>
+    </div>
+    <div class="post-body">Tirinha de jornal, doodle de nanquim preto, traço simples e levemente irregular feito à mão, fundo papel off-white texturizado, sem degradê, sem sombra, muito respiro. Proporção 4:5.<br><br>Cena em charge (3 elementos):<br>1. No centro, dois executivos de palito frente a frente, desenhados como personagens genéricos de charge (sem rosto de pessoa real):<br>   - Da esquerda, o DONO DA BYD: terno com a LOGO DA BYD grande no peito, sorriso largo e satisfeito, estendendo um buquê de flores enorme com as duas mãos. No buquê, um cartãozinho escrito "OBRIGADO, FORD!".<br>   - Da direita, o CEO DA FORD: terno com a LOGO DA FORD grande no peito, cara sem graça, gota de suor na testa, recebendo o buquê meio sem jeito. Atrás dele, ao fundo, uma fábrica pequena com o portão fechado com cadeado e uma placa escrito "CAMAÇARI".<br>2. Atrás do dono da BYD, ao fundo, um carrinho elétrico pequeno e redondinho com a LOGO DA BYD e uma fila de bonequinhos de palito (clientes) indo na direção dele.<br>3. Robson: caricatura reconhecível a partir da foto anexada, desenhada no mesmo traço de nanquim (rosto em traço, não foto colada), cabeça grande e corpo de palito, pequeno, de longe no canto inferior direito, meio escondido atrás de uma pilastra ou poste, observando a cena com a sobrancelha levantada e segurando uma prancheta escrita "PERDEU PRA CHINA OU PRA ELA MESMA?" (atento, nunca alheio).<br><br>Logos nas cores originais das marcas (usar as logos oficiais anexadas como referência, sem redesenhar nem alterar as letras).<br><br>Lettering à mão no topo, 2 linhas: "A BYD DEVERIA MANDAR / FLORES PRA FORD" com a palavra "FLORES" em azul #2B8FE8. Fora as logos, esse é o único ponto de cor; todo o resto fica em nanquim preto (inclusive as flores).<br><br>Frase de base, lettering à mão menor, dentro de uma faixa de papel rasgado: "Novembro de 2026: BYD 23.483 carros. Ford 3.777."<br><br>Anexar: foto do Robson + logos oficiais da Ford e da BYD (PNG).</div>
+    <div class="copy-slides-row">
+      <button class="copy-btn" onclick="copyImagePrompt(this)">📋 Copiar prompt de imagem</button>
+      <span class="copy-hint">cola no ChatGPT/Ideogram/Midjourney pra gerar a arte estática</span>
+    </div>
+  </div>
+
+  <div class="review">
+    <h2>Sua decisão</h2>
+    <div class="review-row">
+      <label><input type="checkbox" data-key="li-aprovado"> Post de LinkedIn aprovado</label>
+      <textarea data-key="li-nota" placeholder="Ou escreva aqui o que ajustar..."></textarea>
+    </div>
+    <div class="review-row">
+      <label><input type="checkbox" data-key="ig-aprovado"> Carrossel de Instagram aprovado</label>
+      <textarea data-key="ig-nota" placeholder="Ou escreva aqui o que ajustar..."></textarea>
+    </div>
+    <div class="save-hint">As marcações ficam salvas neste navegador (localStorage) — reabra este arquivo depois para ver o que você já decidiu.</div>
+  </div>
+
+</div>
+
+<script>
+  // Copia o texto de todos os slides, formatado pra colar num gerador de imagem (GPT/Ideogram/etc)
+  // Copia só o texto do post de LinkedIn (corpo + hashtags), sem checklist/UI —
+  // evita o usuário copiar conteúdo extra manualmente e estourar o limite de
+  // caracteres do LinkedIn (3.000) sem perceber.
+  function copyLinkedInPost(btn){
+    const card = btn.closest('.card');
+    const body = card.querySelector('.post-body');
+    const hashtags = card.querySelector('.hashtags');
+    const bodyText = body.innerText.trim();
+    const hashtagsText = hashtags ? hashtags.innerText.trim() : '';
+    const text = hashtagsText ? `${bodyText}\n\n${hashtagsText}` : bodyText;
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = `✅ Copiado! (${text.length} caracteres)`;
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  function copyImagePrompt(btn){
+    const card = btn.closest('.card');
+    const body = card.querySelector('.post-body');
+    const text = body.innerText.trim();
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = '✅ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  function copyAllSlides(btn){
+    const card = btn.closest('.card');
+    const slides = [...card.querySelectorAll('.slide')];
+    const total = slides.length;
+    const header = `Crie ${total} imagens de carrossel para Instagram (proporção 4:5, uma por slide), `
+      + `seguindo a mesma paleta e tipografia entre elas. As imagens devem continuar uma história `
+      + `visual em sequência (não ilustrar cada slide isoladamente): situação inicial → problema surge `
+      + `→ ameaça/conflito percebido → reflexão de quem interpreta. Estilo: tirinha de jornal, `
+      + `doodle de nanquim preto, traço simples, fundo papel off-white, 2-3 elementos por slide, lettering à mão com 1 palavra em azul, Robson como caricatura no mesmo traço. Texto de cada slide:\n`;
+    const body = slides.map((s, i) => {
+      const titulo = s.querySelector('h3')?.textContent.trim() || '';
+      const apoio = s.querySelector('p')?.textContent.trim() || '';
+      return `Slide ${i + 1}/${total}\nTítulo: ${titulo}${apoio ? `\nTexto de apoio: ${apoio}` : ''}`;
+    }).join('\n\n');
+    const text = header + '\n' + body;
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = '✅ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  // Navegação do carrossel
+  function moveSlide(btn, dir){
+    const carousel = btn.closest('.carousel');
+    const slides = [...carousel.querySelectorAll('.slide')];
+    const dots = [...carousel.querySelectorAll('.dot')];
+    let i = slides.findIndex(s => s.classList.contains('active'));
+    slides[i].classList.remove('active'); dots[i]?.classList.remove('active');
+    i = (i + dir + slides.length) % slides.length;
+    slides[i].classList.add('active'); dots[i]?.classList.add('active');
+  }
+  document.querySelectorAll('.carousel').forEach(carousel => {
+    const slides = [...carousel.querySelectorAll('.slide')];
+    const nav = carousel.querySelector('.carousel-nav');
+    slides.forEach((s,i) => {
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (i===0 ? ' active' : '');
+      dot.onclick = () => {
+        slides.forEach(sl=>sl.classList.remove('active'));
+        nav.querySelectorAll('.dot').forEach(d=>d.classList.remove('active'));
+        s.classList.add('active'); dot.classList.add('active');
+      };
+      nav.appendChild(dot);
+    });
+  });
+
+  // Persistência local da revisão (aprovação/notas)
+  (function(){
+    const wrap = document.querySelector('.wrap');
+    const fileId = wrap.dataset.fileId || location.pathname;
+    const storeKey = 'cacador-cases-review:' + fileId;
+    const state = JSON.parse(localStorage.getItem(storeKey) || '{}');
+
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.dataset.key;
+      if (el.type === 'checkbox') el.checked = !!state[key];
+      else el.value = state[key] || '';
+      el.addEventListener('input', save);
+      el.addEventListener('change', save);
+    });
+    function save(){
+      const next = {};
+      document.querySelectorAll('[data-key]').forEach(el => {
+        next[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      localStorage.setItem(storeKey, JSON.stringify(next));
+    }
+  })();
+</script>
+</body>
+</html>

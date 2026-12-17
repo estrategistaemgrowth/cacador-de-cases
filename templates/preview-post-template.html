@@ -1,0 +1,408 @@
+<!--
+  Template de preview — cacador-de-cases
+  Usado pelo Nex em `tarefas/gerar-preview-html.md`.
+
+  Este arquivo é uma REFERÊNCIA DE ESTRUTURA, não um motor de template executável
+  (não existe motor de template). A cada execução, o Nex duplica este
+  arquivo para saida/{data}-{slug}.html e substitui os marcadores {{...}} pelo
+  conteúdo real do achado — mantendo CSS/JS/estrutura intactos.
+
+  Marcadores a substituir:
+  {{DATA}}                  — data de geração (ex: 21/08/2026)
+  {{SLUG_ACHADO}}            — nome curto do achado
+  {{SCORE}}                  — score do achado (ex: 19/22)
+  {{RESUMO_ACHADO}}          — 1-2 frases do que foi encontrado + fonte
+  {{AUTOR_NOME}} {{AUTOR_CREDENCIAL}} {{AUTOR_INICIAIS}} {{INSTAGRAM_USUARIO}}
+                             — do config/perfil.md §2
+  {{ESTILO_IMAGEM}}          — estilo de imagem do config/perfil.md §8, em uma frase
+  {{LINKEDIN_TEXTO}}         — corpo completo do post (com <br><br> entre parágrafos)
+  {{LINKEDIN_HASHTAGS}}      — hashtags do LinkedIn
+  {{LINKEDIN_CHECKLIST}}     — <li> por item do checklist-algoritmo-linkedin.md, PASS/FAIL
+  {{SLIDES}}                 — um <div class="slide">...</div> por slide do carrossel
+  {{INSTAGRAM_LEGENDA}}      — legenda do carrossel
+  {{INSTAGRAM_HASHTAGS}}     — hashtags do Instagram
+  {{INSTAGRAM_LEGENDA_UNICO}} — legenda COMPLETA pra post único (só a imagem do criativo, sem
+                                carrossel): carrega sozinha todo o contexto do post (hook,
+                                dados, tese, solução, CTA), até 2.200 caracteres, quebras com
+                                <br>. O botão reaproveita copyLinkedInPost (copia .post-body +
+                                .hashtags do próprio card)
+  {{INSTAGRAM_CHECKLIST}}    — <li> por item do checklist-algoritmo-instagram.md, PASS/FAIL
+  {{FILE_ID}}                 — id único do arquivo (ex: slug+data), usado para localStorage
+  {{IMAGEM_PROMPT}}          — prompt de imagem pôster pronto pra colar num gerador
+                                (ChatGPT/Ideogram/Midjourney), seguindo o estilo do
+                                config/perfil.md §8 (padrão: tirinha de jornal, ver
+                                conhecimento/formula-alto-alcance.md §Identidade visual)
+                                + headline curta do hook, 4:5. Escrito por Nex a cada post —
+                                não é derivado automaticamente do texto do post.
+
+  Pull-quotes (Formato 2/3): se o usuário marcou uma frase com "<<" no texto original,
+  envolver essa frase em <blockquote class="pullquote">...</blockquote> dentro de
+  {{LINKEDIN_TEXTO}} em vez de deixá-la como parágrafo comum — não remover a ênfase.
+
+  Botão "Copiar todos os slides": não precisa de marcador, é automático — a função
+  copyAllSlides() lê o <h3> e <p> de cada .slide no momento do clique e monta o texto
+  pra copiar. Só garantir que cada slide tenha <h3> (título) e opcionalmente <p> (apoio).
+
+  Botão "Copiar post" (card de LinkedIn): também automático — copyLinkedInPost() lê
+  .post-body + .hashtags do card de LinkedIn (não o .ig) e copia só esse texto, sem
+  checklist/UI. Existe pra evitar que o usuário copie manualmente da página e arraste
+  texto extra junto, estourando o limite de 3.000 caracteres do LinkedIn sem perceber
+  — o botão mostra a contagem de caracteres copiados na confirmação.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — {{SLUG_ACHADO}}</title>
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#ffffff; --border:#e2e6ec; --text:#0f1720; --text-dim:#5b6472;
+    --accent:#0a66c2; --accent-ig:#d62976; --pass:#1a7f37; --fail:#b42318; --chip:#eef2f7;
+    /* escala tipográfica (razão ~1.25) */
+    --fs-micro:0.72rem; --fs-body:0.9rem; --fs-sub:1.125rem; --fs-h1:1.4rem; --fs-display:1.75rem;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171c; --card:#1c2027; --border:#2b303a; --text:#e7eaef; --text-dim:#9aa4b2;
+      --chip:#262b34;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171c; --card:#1c2027; --border:#2b303a; --text:#e7eaef; --text-dim:#9aa4b2;
+    --chip:#262b34;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       padding:32px 16px 80px;}
+  .wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px;}
+  header.page-head{display:flex;flex-direction:column;gap:4px;}
+  header.page-head h1{font-size:var(--fs-h1);margin:0;}
+  header.page-head .meta{color:var(--text-dim);font-size:var(--fs-micro);}
+  .achado-box{background:var(--chip);border:1px solid var(--border);border-radius:12px;
+              padding:14px 16px;font-size:var(--fs-body);color:var(--text-dim);}
+  .achado-box b{color:var(--text);}
+  .grid{display:grid;grid-template-columns:1fr;gap:24px;}
+  @media(min-width:800px){ .grid{grid-template-columns:1fr 1fr;} }
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+        overflow:hidden;display:flex;flex-direction:column;}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;
+          display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0;}
+  .avatar.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);}
+  .who b{display:block;font-size:var(--fs-sub);}
+  .who span{display:block;font-size:var(--fs-micro);color:var(--text-dim);}
+  .platform-tag{margin-left:auto;font-size:var(--fs-micro);font-weight:600;padding:4px 10px;
+                border-radius:20px;background:var(--chip);color:var(--text-dim);}
+  .post-body{padding:16px;font-size:var(--fs-body);line-height:1.55;white-space:pre-line;flex:1;}
+  .post-body blockquote.pullquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid var(--accent);
+        font-weight:600;font-size:var(--fs-sub);}
+  .card.ig .post-body blockquote.pullquote{border-left-color:var(--accent-ig);}
+  .hashtags{padding:0 16px 16px;color:var(--accent);font-size:var(--fs-micro);}
+  .card.ig .hashtags{color:var(--accent-ig);}
+
+  .carousel{position:relative;aspect-ratio:4/5;background:#111;display:flex;align-items:center;justify-content:center;}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         align-items:flex-start;gap:10px;padding:28px;color:#fff;
+         background:linear-gradient(135deg,#1c2027,#3a3f4b);}
+  .slide.active{display:flex;}
+  .slide .n{font-size:var(--fs-micro);letter-spacing:.08em;opacity:.7;text-transform:uppercase;}
+  .slide h3{margin:0;font-size:var(--fs-display);font-weight:700;line-height:1.2;}
+  .slide p{margin:0;font-size:var(--fs-body);opacity:.9;line-height:1.45;}
+  .carousel-nav{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;}
+  .dot.active{background:#fff;}
+  .arrow{position:absolute;top:0;bottom:0;width:44px;background:transparent;border:none;color:#fff;
+         font-size:1.4rem;cursor:pointer;opacity:.55;}
+  .arrow:hover{opacity:1;}
+  .arrow.prev{left:0;} .arrow.next{right:0;}
+
+  .checklist{padding:14px 16px;border-top:1px solid var(--border);}
+  .checklist summary{cursor:pointer;font-weight:600;color:var(--text-dim);font-size:var(--fs-micro);
+                      letter-spacing:.03em;text-transform:uppercase;}
+  .checklist ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;
+                font-size:var(--fs-body);}
+  .checklist li{display:flex;gap:8px;align-items:flex-start;}
+  .checklist li.pass::before{content:"✅";}
+  .checklist li.fail::before{content:"⚠️";}
+
+  .review{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;}
+  .review h2{margin:0 0 12px;font-size:var(--fs-sub);}
+  .review-row{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--border);}
+  .review-row:first-of-type{border-top:none;}
+  .review-row label{display:flex;align-items:center;gap:8px;font-size:var(--fs-body);font-weight:600;}
+  .review-row textarea{width:100%;min-height:60px;resize:vertical;border-radius:10px;
+        border:1px solid var(--border);background:var(--bg);color:var(--text);padding:8px 10px;
+        font-family:inherit;font-size:var(--fs-body);}
+  .save-hint{font-size:var(--fs-micro);color:var(--text-dim);}
+
+  .copy-slides-row{display:flex;align-items:center;gap:10px;padding:12px 16px;
+        border-top:1px solid var(--border);flex-wrap:wrap;}
+  .copy-btn{border:1px solid var(--border);background:var(--chip);color:var(--text);
+        border-radius:8px;padding:7px 12px;font-size:var(--fs-body);font-weight:600;
+        cursor:pointer;font-family:inherit;}
+  .copy-btn:hover{border-color:var(--accent-ig);}
+  .copy-btn.copied{background:var(--pass);color:#fff;border-color:var(--pass);}
+  .copy-hint{font-size:var(--fs-micro);color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="wrap" data-file-id="{{FILE_ID}}">
+
+  <header class="page-head">
+    <h1>Preview de conteúdo — {{SLUG_ACHADO}}</h1>
+    <div class="meta">Gerado em {{DATA}} · cacador-de-cases</div>
+  </header>
+
+  <div class="achado-box">
+    <b>Achado (score {{SCORE}}):</b> {{RESUMO_ACHADO}}
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="avatar">{{AUTOR_INICIAIS}}</div>
+        <div class="who"><b>{{AUTOR_NOME}}</b><span>{{AUTOR_CREDENCIAL}}</span></div>
+        <div class="platform-tag">LinkedIn</div>
+      </div>
+      <div class="post-body">{{LINKEDIN_TEXTO}}</div>
+      <div class="hashtags">{{LINKEDIN_HASHTAGS}}</div>
+      <div class="copy-slides-row">
+        <button class="copy-btn" onclick="copyLinkedInPost(this)">📋 Copiar post</button>
+        <span class="copy-hint">copia só o texto do post (sem checklist/UI) — cola direto no LinkedIn</span>
+      </div>
+      <details class="checklist">
+        <summary>Checklist algoritmo LinkedIn</summary>
+        <ul>
+          {{LINKEDIN_CHECKLIST}}
+        </ul>
+      </details>
+    </div>
+
+    <div class="card ig">
+      <div class="card-head">
+        <div class="avatar ig">{{AUTOR_INICIAIS}}</div>
+        <div class="who"><b>{{INSTAGRAM_USUARIO}}</b><span>Carrossel</span></div>
+        <div class="platform-tag">Instagram</div>
+      </div>
+      <div class="carousel">
+        {{SLIDES}}
+        <button class="arrow prev" onclick="moveSlide(this,-1)">‹</button>
+        <button class="arrow next" onclick="moveSlide(this,1)">›</button>
+        <div class="carousel-nav"></div>
+      </div>
+      <div class="copy-slides-row">
+        <button class="copy-btn" onclick="copyAllSlides(this)">📋 Copiar todos os slides</button>
+        <span class="copy-hint">cola no ChatGPT/Ideogram pra gerar a imagem de cada slide</span>
+      </div>
+      <div class="post-body">{{INSTAGRAM_LEGENDA}}</div>
+      <div class="hashtags">{{INSTAGRAM_HASHTAGS}}</div>
+      <details class="checklist">
+        <summary>Checklist algoritmo Instagram</summary>
+        <ul>
+          {{INSTAGRAM_CHECKLIST}}
+        </ul>
+      </details>
+    </div>
+
+  </div>
+
+  <div class="card ig">
+    <div class="card-head">
+      <div class="avatar ig">{{AUTOR_INICIAIS}}</div>
+      <div class="who"><b>{{INSTAGRAM_USUARIO}}</b><span>Post único (imagem)</span></div>
+      <div class="platform-tag">Instagram</div>
+    </div>
+    <div class="post-body">{{INSTAGRAM_LEGENDA_UNICO}}</div>
+    <div class="hashtags">{{INSTAGRAM_HASHTAGS}}</div>
+    <div class="copy-slides-row">
+      <button class="copy-btn" onclick="copyLinkedInPost(this)">📋 Copiar legenda</button>
+      <span class="copy-hint">legenda completa pra publicar só a imagem do criativo, sem carrossel (limite do Instagram: 2.200 caracteres)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="avatar" style="background:linear-gradient(135deg,#0a66c2,#5b6472)">🎨</div>
+      <div class="who"><b>Criativo (imagem)</b><span>{{ESTILO_IMAGEM}}</span></div>
+    </div>
+    <div class="post-body">{{IMAGEM_PROMPT}}</div>
+    <div class="copy-slides-row">
+      <button class="copy-btn" onclick="copyImagePrompt(this)">📋 Copiar prompt de imagem</button>
+      <span class="copy-hint">cola no ChatGPT/Ideogram/Midjourney pra gerar a arte estática</span>
+    </div>
+  </div>
+
+  <div class="review">
+    <h2>Sua decisão</h2>
+    <div class="review-row">
+      <label><input type="checkbox" data-key="li-aprovado"> Post de LinkedIn aprovado</label>
+      <textarea data-key="li-nota" placeholder="Ou escreva aqui o que ajustar..."></textarea>
+    </div>
+    <div class="review-row">
+      <label><input type="checkbox" data-key="ig-aprovado"> Carrossel de Instagram aprovado</label>
+      <textarea data-key="ig-nota" placeholder="Ou escreva aqui o que ajustar..."></textarea>
+    </div>
+    <div class="save-hint">As marcações ficam salvas neste navegador (localStorage) — reabra este arquivo depois para ver o que você já decidiu.</div>
+  </div>
+
+</div>
+
+<script>
+  // Copia o texto de todos os slides, formatado pra colar num gerador de imagem (GPT/Ideogram/etc)
+  // Copia só o texto do post de LinkedIn (corpo + hashtags), sem checklist/UI —
+  // evita o usuário copiar conteúdo extra manualmente e estourar o limite de
+  // caracteres do LinkedIn (3.000) sem perceber.
+  function copyLinkedInPost(btn){
+    const card = btn.closest('.card');
+    const body = card.querySelector('.post-body');
+    const hashtags = card.querySelector('.hashtags');
+    const bodyText = body.innerText.trim();
+    const hashtagsText = hashtags ? hashtags.innerText.trim() : '';
+    const text = hashtagsText ? `${bodyText}\n\n${hashtagsText}` : bodyText;
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = `✅ Copiado! (${text.length} caracteres)`;
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  function copyImagePrompt(btn){
+    const card = btn.closest('.card');
+    const body = card.querySelector('.post-body');
+    const text = body.innerText.trim();
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = '✅ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  function copyAllSlides(btn){
+    const card = btn.closest('.card');
+    const slides = [...card.querySelectorAll('.slide')];
+    const total = slides.length;
+    const header = `Crie ${total} imagens de carrossel para Instagram (proporção 4:5, uma por slide), `
+      + `seguindo a mesma paleta e tipografia entre elas. As imagens devem continuar uma história `
+      + `visual em sequência (não ilustrar cada slide isoladamente): situação inicial → problema surge `
+      + `→ ameaça/conflito percebido → reflexão de quem interpreta. Estilo: `
+      + `{{ESTILO_IMAGEM}} Texto de cada slide:\n`;
+    const body = slides.map((s, i) => {
+      const titulo = s.querySelector('h3')?.textContent.trim() || '';
+      const apoio = s.querySelector('p')?.textContent.trim() || '';
+      return `Slide ${i + 1}/${total}\nTítulo: ${titulo}${apoio ? `\nTexto de apoio: ${apoio}` : ''}`;
+    }).join('\n\n');
+    const text = header + '\n' + body;
+
+    function fallbackCopy(text){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function markCopied(){
+      const original = btn.textContent;
+      btn.textContent = '✅ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => { fallbackCopy(text); markCopied(); });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  }
+
+  // Navegação do carrossel
+  function moveSlide(btn, dir){
+    const carousel = btn.closest('.carousel');
+    const slides = [...carousel.querySelectorAll('.slide')];
+    const dots = [...carousel.querySelectorAll('.dot')];
+    let i = slides.findIndex(s => s.classList.contains('active'));
+    slides[i].classList.remove('active'); dots[i]?.classList.remove('active');
+    i = (i + dir + slides.length) % slides.length;
+    slides[i].classList.add('active'); dots[i]?.classList.add('active');
+  }
+  document.querySelectorAll('.carousel').forEach(carousel => {
+    const slides = [...carousel.querySelectorAll('.slide')];
+    const nav = carousel.querySelector('.carousel-nav');
+    slides.forEach((s,i) => {
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (i===0 ? ' active' : '');
+      dot.onclick = () => {
+        slides.forEach(sl=>sl.classList.remove('active'));
+        nav.querySelectorAll('.dot').forEach(d=>d.classList.remove('active'));
+        s.classList.add('active'); dot.classList.add('active');
+      };
+      nav.appendChild(dot);
+    });
+  });
+
+  // Persistência local da revisão (aprovação/notas)
+  (function(){
+    const wrap = document.querySelector('.wrap');
+    const fileId = wrap.dataset.fileId || location.pathname;
+    const storeKey = 'cacador-cases-review:' + fileId;
+    const state = JSON.parse(localStorage.getItem(storeKey) || '{}');
+
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.dataset.key;
+      if (el.type === 'checkbox') el.checked = !!state[key];
+      else el.value = state[key] || '';
+      el.addEventListener('input', save);
+      el.addEventListener('change', save);
+    });
+    function save(){
+      const next = {};
+      document.querySelectorAll('[data-key]').forEach(el => {
+        next[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      localStorage.setItem(storeKey, JSON.stringify(next));
+    }
+  })();
+</script>
+</body>
+</html>
