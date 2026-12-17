@@ -8,7 +8,7 @@ e o prompt da imagem, tudo com botão de copiar.
 
 ![Preview gerado pelo squad](docs/preview.png)
 
-**Exemplo real:** [abrir a demonstração](https://estrategistaemgrowth-hub.github.io/cacador-de-cases/).
+**Exemplo real:** [abrir a demonstração](https://estrategistaemgrowth.github.io/cacador-de-cases/).
 É o post "A BYD deveria mandar flores pra Ford", que fez 99.209 impressões e 56
 comentários no LinkedIn do autor.
 
@@ -36,7 +36,7 @@ desktop). Também funciona com outros agentes que leem `AGENTS.md`.
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/estrategistaemgrowth-hub/cacador-de-cases.git
+   git clone https://github.com/estrategistaemgrowth/cacador-de-cases.git
    cd cacador-de-cases
    ```
 2. Abra `config/perfil.md` e troque o exemplo pelo seu assunto: nicho, conceitos do
